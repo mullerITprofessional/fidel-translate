@@ -21,8 +21,18 @@ class DbHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 4,
       onCreate: _createDB,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 4) {
+          await db.execute('DROP TABLE IF EXISTS category_words');
+          await db.execute('DROP TABLE IF EXISTS categories');
+          await db.execute('DROP TABLE IF EXISTS words');
+          await db.execute('DROP TABLE IF EXISTS tenses');
+          await db.execute('DROP TABLE IF EXISTS grammar_lessons');
+          await _createDB(db, newVersion);
+        }
+      },
     );
   }
 
