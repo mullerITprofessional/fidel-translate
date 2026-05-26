@@ -1,0 +1,39 @@
+name: fidel_translate
+description: "A premium offline Amharic-English dictionary, translator, and language learning application."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Icons and Typography
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+
+  # Offline Local Database
+  sqflite: ^2.3.0
+  path: ^1.9.0
+
+  # Offline Text-To-Speech (TTS)
+  flutter_tts: ^4.0.2
+
+  # State Management & Utilities
+  provider: ^6.1.1
+  shared_preferences: ^2.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Asset definitions for icons, initial seed JSONs, etc.
+  assets:
+    - assets/data/
