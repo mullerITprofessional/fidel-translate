@@ -404,6 +404,11 @@ class SeedData {
     {'english': 'Close', 'amharic': 'መዝጋት', 'word_type': 'Verb', 'english_example': 'Close your eyes.', 'amharic_example': 'አይኖችዎን መዝጋት።', 'phonetic': 'ክሎዝ'},
     {'english': 'Move', 'amharic': 'ማንቀሳቀስ', 'word_type': 'Verb', 'english_example': 'Move the desk.', 'amharic_example': 'ጠረጴዛውን ማንቀሳቀስ።', 'phonetic': 'ሙቭ'},
     {'english': 'Lift', 'amharic': 'ማንሳት', 'word_type': 'Verb', 'english_example': 'Lift the heavy box.', 'amharic_example': 'እቃውን ማንሳት (ክብድ ያለውን)።', 'phonetic': 'ሊፍት'},
+    {'english': 'Epistemological', 'amharic': 'የእውቀት ምርምራዊ', 'word_type': 'Adjective', 'english_example': 'He discussed epistemological questions.', 'amharic_example': 'እሱ ስለ እውቀት ምርምራዊ ጥያቄዎች ተወያየ።', 'phonetic': 'ኤፒስቴሞሎጂካል'},
+    {'english': 'Metaphysical', 'amharic': 'ከቁስ በላይ የሆነ (ረቂቅ)', 'word_type': 'Adjective', 'english_example': 'Love is a metaphysical concept.', 'amharic_example': 'ፍቅር ረቂቅ (ከቁስ በላይ የሆነ) ጽንሰ-ሀሳብ ነው።', 'phonetic': 'ሜታፊዚካል'},
+    {'english': 'Ontological', 'amharic': 'የህልውና ምርምራዊ', 'word_type': 'Adjective', 'english_example': 'An ontological argument for existence.', 'amharic_example': 'ስለ ህልውና ምርምራዊ ክርክር።', 'phonetic': 'ኦንቶሎጂካል'},
+    {'english': 'Dogmatic', 'amharic': 'ግትር / ፈንቅል የማይለውጥ እምነት', 'word_type': 'Adjective', 'english_example': 'She is not dogmatic about her ideas.', 'amharic_example': 'እሷ ስለ ሀሳቦቿ ግትር (ፈንቅል የማይለውጥ እምነት ያላት) አይደለችም።', 'phonetic': 'ዶግማቲክ'},
+    {'english': 'Rational', 'amharic': 'ምክንያታዊ', 'word_type': 'Adjective', 'english_example': 'We need a rational decision.', 'amharic_example': 'ምክንያታዊ ውሳኔ ያስፈልገናል።', 'phonetic': 'ራሽናል'},
   ];
 
   static const List<Map<String, dynamic>> tenses = [
