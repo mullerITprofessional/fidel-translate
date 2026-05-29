@@ -79,7 +79,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               style: const TextStyle(
                 fontSize: 12,
                 fontFamily: 'Noto Serif Ethiopic',
-                color: Colors.white55,
+                color: Colors.white70,
               ),
             ),
           ],

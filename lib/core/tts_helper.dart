@@ -6,22 +6,38 @@ class TtsHelper {
   final FlutterTts _flutterTts = FlutterTts();
   bool _isInitialized = false;
 
+  double _speechRate = 0.45;
+  bool _isSlowMode = false;
+
   TtsHelper._init();
 
   Future<void> init() async {
     if (_isInitialized) return;
     
     await _flutterTts.setVolume(1.0);
-    await _flutterTts.setSpeechRate(0.5);
+    await _flutterTts.setSpeechRate(_isSlowMode ? 0.3 : 0.45);
     await _flutterTts.setPitch(1.0);
     
     _isInitialized = true;
   }
 
+  /// Toggle Slow Mode to help learners grasp difficult phonetic nuances
+  Future<void> setSlowMode(bool enabled) async {
+    _isSlowMode = enabled;
+    _speechRate = enabled ? 0.3 : 0.45;
+    if (_isInitialized) {
+      await _flutterTts.setSpeechRate(_speechRate);
+    }
+  }
+
+  /// Get current Slow Mode status
+  bool get isSlowMode => _isSlowMode;
+
   /// Speaks text in English (en-US)
   Future<void> speakEnglish(String text) async {
     await init();
     await _flutterTts.setLanguage("en-US");
+    await _flutterTts.setSpeechRate(_speechRate);
     await _flutterTts.speak(text);
   }
 
@@ -44,6 +60,7 @@ class TtsHelper {
 
       if (isAvailable) {
         await _flutterTts.setLanguage("am-ET");
+        await _flutterTts.setSpeechRate(_speechRate);
         await _flutterTts.speak(text);
         return true;
       }

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'seed_data.dart';
@@ -21,10 +20,10 @@ class DbHelper {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _createDB,
       onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 4) {
+        if (oldVersion < 5) {
           await db.execute('DROP TABLE IF EXISTS category_words');
           await db.execute('DROP TABLE IF EXISTS categories');
           await db.execute('DROP TABLE IF EXISTS words');
@@ -214,6 +213,12 @@ class DbHelper {
   Future<List<Map<String, dynamic>>> getFavorites() async {
     final db = await instance.database;
     return await db.query('words', where: 'favorite = 1', orderBy: 'english ASC');
+  }
+
+  // Get all words sorted alphabetically (A-Z)
+  Future<List<Map<String, dynamic>>> getAllWords() async {
+    final db = await instance.database;
+    return await db.query('words', orderBy: 'english ASC');
   }
 
   // Get all grammatical tenses

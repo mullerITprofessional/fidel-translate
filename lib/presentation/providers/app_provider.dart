@@ -12,6 +12,7 @@ class AppProvider with ChangeNotifier {
   bool _isDarkMode = true;
   
   List<CategoryModel> _categories = [];
+  List<WordModel> _allWords = [];
   List<WordModel> _searchResults = [];
   List<WordModel> _favorites = [];
   List<TenseModel> _tenses = [];
@@ -22,11 +23,21 @@ class AppProvider with ChangeNotifier {
   String _translationOutput = '';
   List<WordModel> _translationSegments = [];
 
+  // Gamification States (AI Super App Redesign)
+  int _xpPoints = 120;
+  int _dailyStreak = 7;
+  List<String> _unlockedBadges = ['Word Master 🏆', 'Fast Learner ⚡'];
+  
+  // Search History & Predictive Suggestions
+  List<String> _searchHistory = ['resilience', 'cap', 'metaphysical'];
+  String? _spellingSuggestion;
+
   // Getters
   bool get isLoading => _isLoading;
   bool get isEnglishToAmharic => _isEnglishToAmharic;
   bool get isDarkMode => _isDarkMode;
   List<CategoryModel> get categories => _categories;
+  List<WordModel> get allWords => _allWords;
   List<WordModel> get searchResults => _searchResults;
   List<WordModel> get favorites => _favorites;
   List<TenseModel> get tenses => _tenses;
@@ -35,6 +46,11 @@ class AppProvider with ChangeNotifier {
   String get translationOutput => _translationOutput;
   List<WordModel> get translationSegments => _translationSegments;
 
+  int get xpPoints => _xpPoints;
+  int get dailyStreak => _dailyStreak;
+  List<String> get unlockedBadges => _unlockedBadges;
+  List<String> get searchHistory => _searchHistory;
+  String? get spellingSuggestion => _spellingSuggestion;
 
   // Initialize and load cache
   Future<void> initApp() async {
@@ -42,19 +58,23 @@ class AppProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // Load Dark Mode preferences
-      try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        _isDarkMode = prefs.getBool('is_dark_mode') ?? true;
-      } catch (e) {
-        // Fallback for platform issues
-      }
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      _isDarkMode = prefs.getBool('is_dark_mode') ?? true;
+      _xpPoints = prefs.getInt('xp_points') ?? 120;
+      _dailyStreak = prefs.getInt('daily_streak') ?? 7;
+      _unlockedBadges = prefs.getStringList('unlocked_badges') ?? ['Word Master 🏆', 'Fast Learner ⚡'];
+      _searchHistory = prefs.getStringList('search_history') ?? ['resilience', 'cap', 'metaphysical'];
 
       final db = DbHelper.instance;
       
       // Load Categories
       final catMaps = await db.getCategories();
       _categories = catMaps.map((m) => CategoryModel.fromMap(m)).toList();
+
+      // Load All Words
+      final wordMaps = await db.getAllWords();
+      _allWords = wordMaps.map((m) => WordModel.fromMap(m)).toList();
+      _searchResults = List.from(_allWords); // Initial value shows all words
 
       // Load Tenses
       final tenseMaps = await db.getTenses();
@@ -82,10 +102,9 @@ class AppProvider with ChangeNotifier {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setBool('is_dark_mode', _isDarkMode);
     } catch (e) {
-      // Fallback for platform issues
+      // Fallback
     }
   }
-
 
   // Set Language Translation Direction
   void toggleLanguageDirection() {
@@ -102,10 +121,12 @@ class AppProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Live dictionary search
+  // Live dictionary search with AI-like autocorrect suggestion and history tracking
   Future<void> searchDictionary(String query) async {
+    _spellingSuggestion = null;
+    
     if (query.trim().isEmpty) {
-      _searchResults = [];
+      _searchResults = List.from(_allWords);
       notifyListeners();
       return;
     }
@@ -113,7 +134,117 @@ class AppProvider with ChangeNotifier {
     final db = DbHelper.instance;
     final results = await db.searchWords(query);
     _searchResults = results.map((m) => WordModel.fromMap(m)).toList();
+    
+    // TYPO AUTO-CORRECT SUGGESTION (Levenshtein Distance Offline Matcher)
+    if (_searchResults.isEmpty) {
+      final cleanQuery = query.trim().toLowerCase();
+      String? bestMatch;
+      int minDistance = 999;
+      
+      for (var word in _allWords) {
+        final dist = _levenshteinDistance(cleanQuery, word.english.toLowerCase());
+        if (dist < minDistance && dist <= 2) {
+          minDistance = dist;
+          bestMatch = word.english;
+        }
+      }
+      _spellingSuggestion = bestMatch;
+    }
+    
     notifyListeners();
+  }
+
+  // Levenshtein Distance Algorithm for Offline Autocorrect
+  int _levenshteinDistance(String s, String t) {
+    if (s == t) return 0;
+    if (s.isEmpty) return t.length;
+    if (t.isEmpty) return s.length;
+
+    List<int> v0 = List<int>.generate(t.length + 1, (i) => i);
+    List<int> v1 = List<int>.filled(t.length + 1, 0);
+
+    for (int i = 0; i < s.length; i++) {
+      v1[0] = i + 1;
+      for (int j = 0; j < t.length; j++) {
+        int cost = (s[i] == t[j]) ? 0 : 1;
+        v1[j + 1] = _min3(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
+      }
+      for (int j = 0; j < v0.length; j++) {
+        v0[j] = v1[j];
+      }
+    }
+    return v0[t.length];
+  }
+
+  int _min3(int a, int b, int c) {
+    int m = a < b ? a : b;
+    return m < c ? m : c;
+  }
+
+  // Gamification Actions
+  Future<void> addXp(int amount) async {
+    _xpPoints += amount;
+    notifyListeners();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('xp_points', _xpPoints);
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  Future<void> unlockBadge(String badge) async {
+    if (!_unlockedBadges.contains(badge)) {
+      _unlockedBadges.add(badge);
+      notifyListeners();
+      try {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList('unlocked_badges', _unlockedBadges);
+      } catch (e) {
+        // Fallback
+      }
+    }
+  }
+
+  Future<void> incrementStreak() async {
+    _dailyStreak += 1;
+    notifyListeners();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('daily_streak', _dailyStreak);
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  // Search History Management
+  Future<void> addToSearchHistory(String query) async {
+    final cleanQuery = query.trim();
+    if (cleanQuery.isEmpty) return;
+    
+    _searchHistory.remove(cleanQuery);
+    _searchHistory.insert(0, cleanQuery);
+    if (_searchHistory.length > 8) {
+      _searchHistory = _searchHistory.sublist(0, 8);
+    }
+    notifyListeners();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('search_history', _searchHistory);
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  Future<void> clearSearchHistory() async {
+    _searchHistory = [];
+    notifyListeners();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('search_history', []);
+    } catch (e) {
+      // Fallback
+    }
   }
 
   // Toggle favorite status of a word
@@ -126,9 +257,9 @@ class AppProvider with ChangeNotifier {
     
     // Sync with favorites list
     if (word.isFavorite) {
-      // Avoid duplicate insert
       if (!_favorites.any((w) => w.id == word.id)) {
         _favorites.add(word);
+        addXp(10); // Reward 10 XP for bookmarking!
       }
     } else {
       _favorites.removeWhere((w) => w.id == word.id);
@@ -198,7 +329,6 @@ class AppProvider with ChangeNotifier {
     }
 
     // 2. Segmented Translation (Word-by-word)
-    // Splitting by spaces or standard punctuation
     final List<String> segments = _isEnglishToAmharic 
         ? cleanInput.split(RegExp(r'\s+'))
         : cleanInput.split(RegExp(r'[\s፡\.\,፥]+'));
@@ -234,7 +364,6 @@ class AppProvider with ChangeNotifier {
         wordsMatched.add(matchedWord);
         translatedParts.add(_isEnglishToAmharic ? matchedWord.amharic : matchedWord.english);
       } else {
-        // Fallback for untranslatable tokens
         translatedParts.add("[$seg]");
       }
     }
@@ -246,7 +375,6 @@ class AppProvider with ChangeNotifier {
 
   // Quick morphological stemmer for Amharic prefixes
   Future<WordModel?> _stemAmharicWord(String word, DbHelper db) async {
-    // List of common Amharic prefixes
     final prefixes = ['የ', 'በ', 'ከ', 'ለ', 'ስለ', 'እየ', 'ማ'];
     
     for (var prefix in prefixes) {
@@ -257,12 +385,12 @@ class AppProvider with ChangeNotifier {
         for (var res in results) {
           final model = WordModel.fromMap(res);
           if (model.amharic == stem) {
-            return model; // Found stem!
+            return model;
           }
         }
       }
     }
     
-    return null; // No match found
+    return null;
   }
 }

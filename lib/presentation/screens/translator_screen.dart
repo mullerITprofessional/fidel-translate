@@ -137,7 +137,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                       controller: _inputController,
                       maxLines: 4,
                       style: const TextStyle(fontSize: 18),
-                      textInputAction: TextInputAction.translate,
+                      textInputAction: TextInputAction.done,
                       onChanged: (val) {
                         provider.translate(val);
                       },

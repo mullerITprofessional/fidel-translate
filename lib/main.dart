@@ -56,9 +56,10 @@ class SplashScreen extends StatelessWidget {
           children: [
             // Elegant glowing branding container
             Container(
-              padding: const EdgeInsets.all(24),
+              width: 128,
+              height: 128,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(32),
                 gradient: const LinearGradient(
                   colors: [AppTheme.primaryGradStart, AppTheme.primaryGradEnd],
                   begin: Alignment.topLeft,
@@ -72,10 +73,12 @@ class SplashScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.g_translate,
-                size: 64,
-                color: Colors.white,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 32),

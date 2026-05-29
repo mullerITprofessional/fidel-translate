@@ -193,7 +193,7 @@ class CategoriesScreen extends StatelessWidget {
                       'Select a domain to browse words, meanings, examples, and practice offline pronunciation.',
                       style: TextStyle(
                         fontSize: 14,
-                        color: isDark ? Colors.white55 : Colors.black54,
+                        color: isDark ? Colors.white70 : Colors.black54,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -251,7 +251,7 @@ class CategoriesScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontFamily: 'Noto Serif Ethiopic',
-                                      color: isDark ? Colors.white55 : Colors.black54,
+                                      color: isDark ? Colors.white70 : Colors.black54,
                                     ),
                                   ),
                                 ],
