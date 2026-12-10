@@ -26,6 +26,7 @@ class DbHelper {
         // Never drop user tables during an app upgrade. Preserve saved favorites
         // and any user-created rows while bringing older installations forward.
         await _ensureSchema(db);
+        await _seedDatabase(db);
         if (oldVersion < 6) {
           await db.execute(
             'CREATE INDEX IF NOT EXISTS idx_words_english ON words(english)',
@@ -110,9 +111,21 @@ class DbHelper {
 
     // Ensure databases created by older versions have the favorite field.
     final wordColumns = await db.rawQuery('PRAGMA table_info(words)');
-    final hasFavorite = wordColumns.any((column) => column['name'] == 'favorite');
-    if (!hasFavorite) {
-      await db.execute('ALTER TABLE words ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0');
+    final existingWordColumns =
+        wordColumns.map((column) => column['name'] as String).toSet();
+    const optionalWordColumns = <String, String>{
+      'word_type': 'TEXT',
+      'english_example': 'TEXT',
+      'amharic_example': 'TEXT',
+      'phonetic': 'TEXT',
+      'favorite': 'INTEGER NOT NULL DEFAULT 0',
+    };
+    for (final entry in optionalWordColumns.entries) {
+      if (!existingWordColumns.contains(entry.key)) {
+        await db.execute(
+          'ALTER TABLE words ADD COLUMN ${entry.key} ${entry.value}',
+        );
+      }
     }
   }
 
