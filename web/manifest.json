@@ -1,11 +1,11 @@
 {
-    "name": "fidel_translate",
-    "short_name": "fidel_translate",
+    "name": "FidelTranslate",
+    "short_name": "Fidel",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Offline English–Amharic dictionary, translation and language learning.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
