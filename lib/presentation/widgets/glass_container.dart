@@ -1,5 +1,8 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
+/// Reusable translucent surface with a subtle background blur.
 class GlassContainer extends StatelessWidget {
   final Widget child;
   final double? width;
@@ -11,7 +14,7 @@ class GlassContainer extends StatelessWidget {
   final Border? border;
 
   const GlassContainer({
-    Key? key,
+    super.key,
     required this.child,
     this.width,
     this.height,
@@ -20,56 +23,59 @@ class GlassContainer extends StatelessWidget {
     this.borderRadius,
     this.gradientColors,
     this.border,
-  }) : super(key: key);
+  });
 
   @override
-  Widget build(key) {
-    final isDark = Theme.of(key).brightness == Brightness.dark;
-    
-    // Glassmorphism styling defaults
-    final defaultBorderRadius = borderRadius ?? BorderRadius.circular(20);
-    
-    final defaultGradient = LinearGradient(
-      colors: gradientColors ?? (isDark 
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = borderRadius ?? BorderRadius.circular(20);
+    final gradient = LinearGradient(
+      colors: gradientColors ?? (isDark
           ? [
-              const Color(0xFF1E2030).withOpacity(0.4),
-              const Color(0xFF161722).withOpacity(0.6),
+              const Color(0xFF292B40).withOpacity(0.62),
+              const Color(0xFF11131F).withOpacity(0.76),
             ]
           : [
-              Colors.white.withOpacity(0.85),
-              Colors.white.withOpacity(0.6),
+              Colors.white.withOpacity(0.78),
+              const Color(0xFFF5F6FF).withOpacity(0.68),
             ]),
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
-
-    final defaultBorder = border ?? Border.all(
-      color: isDark 
-          ? Colors.white.withOpacity(0.08)
-          : Colors.black.withOpacity(0.05),
-      width: 1.5,
+    final outline = border ?? Border.all(
+      color: isDark ? Colors.white.withOpacity(0.13) : Colors.white.withOpacity(0.9),
+      width: 1.1,
     );
 
     return Container(
       width: width,
       height: height,
       margin: margin,
-      padding: padding,
       decoration: BoxDecoration(
-        borderRadius: defaultBorderRadius,
-        gradient: defaultGradient,
-        border: defaultBorder,
+        borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: isDark 
-                ? Colors.black.withOpacity(0.3)
-                : Colors.black.withOpacity(0.03),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: isDark ? Colors.black.withOpacity(0.28) : const Color(0xFF64748B).withOpacity(0.10),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              gradient: gradient,
+              border: outline,
+              borderRadius: radius,
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
