@@ -31,6 +31,8 @@ class AppProvider with ChangeNotifier {
   // Search History & Predictive Suggestions
   List<String> _searchHistory = ['resilience', 'cap', 'metaphysical'];
   String? _spellingSuggestion;
+  int _dictionarySearchRequestId = 0;
+  int _translationRequestId = 0;
 
   // Getters
   bool get isLoading => _isLoading;
@@ -108,6 +110,7 @@ class AppProvider with ChangeNotifier {
 
   // Set Language Translation Direction
   void toggleLanguageDirection() {
+    _translationRequestId++;
     _isEnglishToAmharic = !_isEnglishToAmharic;
     clearTranslation();
     notifyListeners();
@@ -115,6 +118,7 @@ class AppProvider with ChangeNotifier {
 
   // Clear translation fields
   void clearTranslation() {
+    _translationRequestId++;
     _translationInput = '';
     _translationOutput = '';
     _translationSegments = [];
@@ -123,6 +127,7 @@ class AppProvider with ChangeNotifier {
 
   // Live dictionary search with AI-like autocorrect suggestion and history tracking
   Future<void> searchDictionary(String query) async {
+    final requestId = ++_dictionarySearchRequestId;
     _spellingSuggestion = null;
     
     if (query.trim().isEmpty) {
@@ -133,6 +138,7 @@ class AppProvider with ChangeNotifier {
     
     final db = DbHelper.instance;
     final results = await db.searchWords(query);
+    if (requestId != _dictionarySearchRequestId) return;
     _searchResults = results.map((m) => WordModel.fromMap(m)).toList();
     
     // TYPO AUTO-CORRECT SUGGESTION (Levenshtein Distance Offline Matcher)
@@ -289,108 +295,117 @@ class AppProvider with ChangeNotifier {
     return wordMaps.map((m) => WordModel.fromMap(m)).toList();
   }
 
-  // Offline Hybrid Translation Logic
+  // Offline dictionary-assisted translation. Request sequencing prevents
+  // slower database lookups from replacing the result for newer input.
   Future<void> translate(String input) async {
+    final requestId = ++_translationRequestId;
+    final direction = _isEnglishToAmharic;
     _translationInput = input.trim();
+
     if (_translationInput.isEmpty) {
-      clearTranslation();
+      _translationOutput = '';
+      _translationSegments = [];
+      notifyListeners();
       return;
     }
 
     final db = DbHelper.instance;
-    final cleanInput = _translationInput.toLowerCase();
-    
-    // 1. Direct Phrase Match
-    List<Map<String, dynamic>> directResults;
-    if (_isEnglishToAmharic) {
-      directResults = await db.searchWords(cleanInput);
-    } else {
-      directResults = await db.searchWords(cleanInput);
+    final cleanInput = direction
+        ? _translationInput.toLowerCase()
+        : _translationInput;
+
+    final directResults = await db.searchWords(cleanInput);
+    if (requestId != _translationRequestId || direction != _isEnglishToAmharic) {
+      return;
     }
 
-    // Try to find exact match
     WordModel? exactMatch;
-    for (var res in directResults) {
-      final model = WordModel.fromMap(res);
-      if (_isEnglishToAmharic && model.english.toLowerCase() == cleanInput) {
-        exactMatch = model;
-        break;
-      } else if (!_isEnglishToAmharic && model.amharic == cleanInput) {
+    for (final result in directResults) {
+      final model = WordModel.fromMap(result);
+      final matches = direction
+          ? model.english.trim().toLowerCase() == cleanInput
+          : model.amharic.trim() == cleanInput;
+      if (matches) {
         exactMatch = model;
         break;
       }
     }
 
     if (exactMatch != null) {
-      _translationOutput = _isEnglishToAmharic ? exactMatch.amharic : exactMatch.english;
+      _translationOutput = direction ? exactMatch.amharic : exactMatch.english;
       _translationSegments = [exactMatch];
       notifyListeners();
       return;
     }
 
-    // 2. Segmented Translation (Word-by-word)
-    final List<String> segments = _isEnglishToAmharic 
-        ? cleanInput.split(RegExp(r'\s+'))
-        : cleanInput.split(RegExp(r'[\s፡\.\,፥]+'));
+    final segments = direction
+        ? cleanInput.split(RegExp(r'\\s+'))
+        : cleanInput.split(RegExp(r'[\\s፡።፣፥፤፦፧፨]+'));
 
-    List<WordModel> wordsMatched = [];
-    List<String> translatedParts = [];
+    final matchedWords = <WordModel>[];
+    final translatedParts = <String>[];
 
-    for (var seg in segments) {
-      if (seg.isEmpty) continue;
-      
+    for (final segment in segments) {
+      if (segment.isEmpty) continue;
+
+      final results = await db.searchWords(segment);
+      if (requestId != _translationRequestId || direction != _isEnglishToAmharic) {
+        return;
+      }
+
       WordModel? matchedWord;
-      
-      // Search database for this segment
-      final dbResults = await db.searchWords(seg);
-      
-      for (var res in dbResults) {
-        final model = WordModel.fromMap(res);
-        if (_isEnglishToAmharic && model.english.toLowerCase() == seg) {
-          matchedWord = model;
-          break;
-        } else if (!_isEnglishToAmharic && model.amharic == seg) {
+      for (final result in results) {
+        final model = WordModel.fromMap(result);
+        final matches = direction
+            ? model.english.trim().toLowerCase() == segment
+            : model.amharic.trim() == segment;
+        if (matches) {
           matchedWord = model;
           break;
         }
       }
 
-      // Amharic Morphological Suffix/Prefix Stemmer (if not found in Amharic mode)
-      if (!_isEnglishToAmharic && matchedWord == null) {
-        matchedWord = await _stemAmharicWord(seg, db);
+      if (!direction && matchedWord == null) {
+        matchedWord = await _stemAmharicWord(segment, db);
+        if (requestId != _translationRequestId ||
+            direction != _isEnglishToAmharic) {
+          return;
+        }
       }
 
       if (matchedWord != null) {
-        wordsMatched.add(matchedWord);
-        translatedParts.add(_isEnglishToAmharic ? matchedWord.amharic : matchedWord.english);
+        matchedWords.add(matchedWord);
+        translatedParts.add(direction ? matchedWord.amharic : matchedWord.english);
       } else {
-        translatedParts.add("[$seg]");
+        translatedParts.add('[$segment]');
       }
+    }
+
+    if (requestId != _translationRequestId || direction != _isEnglishToAmharic) {
+      return;
     }
 
     _translationOutput = translatedParts.join(' ');
-    _translationSegments = wordsMatched;
+    _translationSegments = matchedWords;
     notifyListeners();
   }
 
-  // Quick morphological stemmer for Amharic prefixes
+  // Basic prefix fallback only; this is not a full Amharic morphological analyzer.
   Future<WordModel?> _stemAmharicWord(String word, DbHelper db) async {
-    final prefixes = ['የ', 'በ', 'ከ', 'ለ', 'ስለ', 'እየ', 'ማ'];
-    
-    for (var prefix in prefixes) {
+    const prefixes = ['ስለ', 'እየ', 'የ', 'በ', 'ከ', 'ለ', 'ማ'];
+
+    for (final prefix in prefixes) {
       if (word.startsWith(prefix) && word.length > prefix.length) {
         final stem = word.substring(prefix.length);
         final results = await db.searchWords(stem);
-        
-        for (var res in results) {
-          final model = WordModel.fromMap(res);
-          if (model.amharic == stem) {
-            return model;
-          }
+
+        for (final result in results) {
+          final model = WordModel.fromMap(result);
+          if (model.amharic.trim() == stem) return model;
         }
       }
     }
-    
+
     return null;
   }
 }
