@@ -339,8 +339,8 @@ class AppProvider with ChangeNotifier {
     }
 
     final segments = direction
-        ? cleanInput.split(RegExp(r'\\s+'))
-        : cleanInput.split(RegExp(r'[\\s፡።፣፥፤፦፧፨]+'));
+        ? cleanInput.split(RegExp(r'\s+'))
+        : cleanInput.split(RegExp(r'[\s፡።፣፥፤፦፧፨]+'));
 
     final matchedWords = <WordModel>[];
     final translatedParts = <String>[];
