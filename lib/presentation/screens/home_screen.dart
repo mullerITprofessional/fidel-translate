@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // Speech recognition is not integrated yet; never simulate recognized input.
-  void _startVoiceInput(AppProvider provider) {
+  void _startVoiceInput() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Voice recognition is not available yet. Please use the keyboard.'),
@@ -528,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       IconButton(
                         icon: const Icon(Icons.mic_none_outlined, color: AppTheme.primaryGradStart, size: 20),
-                        onPressed: () => _startVoiceInput(provider),
+                        onPressed: () => _startVoiceInput(),
                       ),
                     ],
                   ),
