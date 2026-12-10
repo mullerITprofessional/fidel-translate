@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Brand & Accent Colors (Top-tier Startup Redesign)
@@ -31,41 +30,41 @@ class AppTheme {
         error: Color(0xFFEF4444),
       ),
       textTheme: TextTheme(
-        headlineLarge: GoogleFonts.outfit(
+        headlineLarge: TextStyle(
           fontSize: 30,
           fontWeight: FontWeight.bold,
           color: Colors.white,
           letterSpacing: 0.5,
         ),
-        headlineMedium: GoogleFonts.outfit(
+        headlineMedium: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: Colors.white,
           letterSpacing: 0.2,
         ),
-        titleLarge: GoogleFonts.outfit(
+        titleLarge: TextStyle(
           fontSize: 19,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
-        bodyLarge: GoogleFonts.inter(
+        bodyLarge: TextStyle(
           fontSize: 16,
           color: Colors.white.withOpacity(0.9),
           height: 1.5,
         ),
-        bodyMedium: GoogleFonts.inter(
+        bodyMedium: TextStyle(
           fontSize: 14,
           color: Colors.white.withOpacity(0.65),
           height: 1.4,
         ),
-        labelSmall: GoogleFonts.inter(
+        labelSmall: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: lavenderAccent,
           letterSpacing: 0.8,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: darkCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -97,41 +96,41 @@ class AppTheme {
         error: Color(0xFFEF4444),
       ),
       textTheme: TextTheme(
-        headlineLarge: GoogleFonts.outfit(
+        headlineLarge: TextStyle(
           fontSize: 30,
           fontWeight: FontWeight.bold,
           color: const Color(0xFF0F172A),
           letterSpacing: 0.5,
         ),
-        headlineMedium: GoogleFonts.outfit(
+        headlineMedium: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: const Color(0xFF0F172A),
           letterSpacing: 0.2,
         ),
-        titleLarge: GoogleFonts.outfit(
+        titleLarge: TextStyle(
           fontSize: 19,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF0F172A),
         ),
-        bodyLarge: GoogleFonts.inter(
+        bodyLarge: TextStyle(
           fontSize: 16,
           color: const Color(0xFF334155),
           height: 1.5,
         ),
-        bodyMedium: GoogleFonts.inter(
+        bodyMedium: TextStyle(
           fontSize: 14,
           color: const Color(0xFF64748B),
           height: 1.4,
         ),
-        labelSmall: GoogleFonts.inter(
+        labelSmall: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: primaryGradEnd,
           letterSpacing: 0.8,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: lightCard,
         elevation: 0,
         shape: RoundedRectangleBorder(

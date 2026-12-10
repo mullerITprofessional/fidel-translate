@@ -74,78 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Simulated AI Voice Input modal sheet
-  void _startVoiceInput(AppProvider provider) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: provider.isDarkMode ? AppTheme.darkCard : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  // Speech recognition is not integrated yet; never simulate recognized input.
+  void _startVoiceInput() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Voice recognition is not available yet. Please use the keyboard.'),
+        behavior: SnackBarBehavior.floating,
       ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            Future.delayed(const Duration(milliseconds: 2200), () {
-              if (mounted) {
-                Navigator.pop(context);
-                // Simulate detecting a word
-                final testWords = ['resilience', 'cap', 'metaphysical', 'greet', 'beautiful'];
-                final recognized = (testWords..shuffle()).first;
-                
-                _searchController.text = recognized;
-                provider.searchDictionary(recognized);
-                provider.addToSearchHistory(recognized);
-                
-                ScaffoldMessenger.of(this.context).showSnackBar(
-                  SnackBar(
-                    content: Text('Voice input recognized: "$recognized" 🎙️'),
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppTheme.primaryGradStart,
-                  ),
-                );
-              }
-            });
-
-            return Container(
-              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-              height: 280,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Listening Offline...',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: provider.isDarkMode ? Colors.white : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Speak now (try "resilience" or "greet")',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
-                  ),
-                  const SizedBox(height: 28),
-                  // Pulse micro-animation indicator
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppTheme.primaryGradStart.withOpacity(0.15),
-                    ),
-                    child: const Icon(
-                      Icons.mic,
-                      size: 36,
-                      color: AppTheme.primaryGradStart,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
   }
 
@@ -593,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       IconButton(
                         icon: const Icon(Icons.mic_none_outlined, color: AppTheme.primaryGradStart, size: 20),
-                        onPressed: () => _startVoiceInput(provider),
+                        onPressed: () => _startVoiceInput(),
                       ),
                     ],
                   ),

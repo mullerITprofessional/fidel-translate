@@ -20,16 +20,14 @@ class DbHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _createDB,
+      // Version 6 deliberately preserves all existing user data. Future schema
+      // changes must use additive migrations; never drop seeded or user tables.
       onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 5) {
-          await db.execute('DROP TABLE IF EXISTS category_words');
-          await db.execute('DROP TABLE IF EXISTS categories');
-          await db.execute('DROP TABLE IF EXISTS words');
-          await db.execute('DROP TABLE IF EXISTS tenses');
-          await db.execute('DROP TABLE IF EXISTS grammar_lessons');
-          await _createDB(db, newVersion);
+        if (oldVersion < 6) {
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_words_english ON words(english)');
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_words_amharic ON words(amharic)');
         }
       },
     );

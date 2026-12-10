@@ -19,6 +19,7 @@ class AppProvider with ChangeNotifier {
   List<GrammarModel> _grammarLessons = [];
   
   // Translation States
+  int _translationRequestId = 0;
   String _translationInput = '';
   String _translationOutput = '';
   List<WordModel> _translationSegments = [];
@@ -115,6 +116,7 @@ class AppProvider with ChangeNotifier {
 
   // Clear translation fields
   void clearTranslation() {
+    _translationRequestId++;
     _translationInput = '';
     _translationOutput = '';
     _translationSegments = [];
@@ -291,83 +293,77 @@ class AppProvider with ChangeNotifier {
 
   // Offline Hybrid Translation Logic
   Future<void> translate(String input) async {
+    final requestId = ++_translationRequestId;
+    final isEnglishToAmharic = _isEnglishToAmharic;
     _translationInput = input.trim();
     if (_translationInput.isEmpty) {
-      clearTranslation();
+      _translationOutput = '';
+      _translationSegments = [];
+      notifyListeners();
       return;
     }
 
     final db = DbHelper.instance;
     final cleanInput = _translationInput.toLowerCase();
-    
-    // 1. Direct Phrase Match
-    List<Map<String, dynamic>> directResults;
-    if (_isEnglishToAmharic) {
-      directResults = await db.searchWords(cleanInput);
-    } else {
-      directResults = await db.searchWords(cleanInput);
-    }
+    final directResults = await db.searchWords(cleanInput);
+    if (requestId != _translationRequestId || isEnglishToAmharic != _isEnglishToAmharic) return;
 
-    // Try to find exact match
     WordModel? exactMatch;
-    for (var res in directResults) {
+    for (final res in directResults) {
       final model = WordModel.fromMap(res);
-      if (_isEnglishToAmharic && model.english.toLowerCase() == cleanInput) {
+      if (isEnglishToAmharic && model.english.toLowerCase() == cleanInput) {
         exactMatch = model;
         break;
-      } else if (!_isEnglishToAmharic && model.amharic == cleanInput) {
+      } else if (!isEnglishToAmharic && model.amharic == cleanInput) {
         exactMatch = model;
         break;
       }
     }
 
     if (exactMatch != null) {
-      _translationOutput = _isEnglishToAmharic ? exactMatch.amharic : exactMatch.english;
+      _translationOutput = isEnglishToAmharic ? exactMatch.amharic : exactMatch.english;
       _translationSegments = [exactMatch];
       notifyListeners();
       return;
     }
 
-    // 2. Segmented Translation (Word-by-word)
-    final List<String> segments = _isEnglishToAmharic 
+    final segments = isEnglishToAmharic
         ? cleanInput.split(RegExp(r'\s+'))
         : cleanInput.split(RegExp(r'[\s፡\.\,፥]+'));
+    final wordsMatched = <WordModel>[];
+    final translatedParts = <String>[];
 
-    List<WordModel> wordsMatched = [];
-    List<String> translatedParts = [];
-
-    for (var seg in segments) {
+    for (final seg in segments) {
       if (seg.isEmpty) continue;
-      
-      WordModel? matchedWord;
-      
-      // Search database for this segment
       final dbResults = await db.searchWords(seg);
-      
-      for (var res in dbResults) {
+      if (requestId != _translationRequestId || isEnglishToAmharic != _isEnglishToAmharic) return;
+
+      WordModel? matchedWord;
+      for (final res in dbResults) {
         final model = WordModel.fromMap(res);
-        if (_isEnglishToAmharic && model.english.toLowerCase() == seg) {
+        if (isEnglishToAmharic && model.english.toLowerCase() == seg) {
           matchedWord = model;
           break;
-        } else if (!_isEnglishToAmharic && model.amharic == seg) {
+        } else if (!isEnglishToAmharic && model.amharic == seg) {
           matchedWord = model;
           break;
         }
       }
 
-      // Amharic Morphological Suffix/Prefix Stemmer (if not found in Amharic mode)
-      if (!_isEnglishToAmharic && matchedWord == null) {
+      if (!isEnglishToAmharic && matchedWord == null) {
         matchedWord = await _stemAmharicWord(seg, db);
+        if (requestId != _translationRequestId || isEnglishToAmharic != _isEnglishToAmharic) return;
       }
 
       if (matchedWord != null) {
         wordsMatched.add(matchedWord);
-        translatedParts.add(_isEnglishToAmharic ? matchedWord.amharic : matchedWord.english);
+        translatedParts.add(isEnglishToAmharic ? matchedWord.amharic : matchedWord.english);
       } else {
-        translatedParts.add("[$seg]");
+        translatedParts.add('[$seg]');
       }
     }
 
+    if (requestId != _translationRequestId || isEnglishToAmharic != _isEnglishToAmharic) return;
     _translationOutput = translatedParts.join(' ');
     _translationSegments = wordsMatched;
     notifyListeners();
