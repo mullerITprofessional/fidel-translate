@@ -123,14 +123,28 @@ class DbHelper {
     if (wordCount > 0) return;
 
     await db.transaction((txn) async {
-      // Seed Categories
-      for (var cat in SeedData.categories) {
-        await txn.insert('categories', cat);
+      final batch = txn.batch();
+
+      for (final category in SeedData.categories) {
+        batch.insert(
+          'categories',
+          category,
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
       }
 
-      // Seed Category Words
-      for (var item in SeedData.categoryWords) {
-        int wordId = await txn.insert('words', {
+      // Assign stable IDs inside this initial seed transaction so the word
+      // rows and category relationships can be inserted as one batch.
+      var nextWordId = (Sqflite.firstIntValue(
+            await txn.rawQuery('SELECT COALESCE(MAX(id), 0) FROM words'),
+          ) ??
+          0) +
+          1;
+
+      for (final item in SeedData.categoryWords) {
+        final wordId = nextWordId++;
+        batch.insert('words', {
+          'id': wordId,
           'english': item['english'],
           'amharic': item['amharic'],
           'word_type': item['word_type'],
@@ -139,16 +153,19 @@ class DbHelper {
           'phonetic': item['phonetic'],
           'favorite': 0,
         });
-
-        await txn.insert('category_words', {
-          'category_id': item['category_id'],
-          'word_id': wordId,
-        });
+        batch.insert(
+          'category_words',
+          {
+            'category_id': item['category_id'],
+            'word_id': wordId,
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
       }
 
-      // Seed General Dictionary Words
-      for (var item in SeedData.generalDictionary) {
-        await txn.insert('words', {
+      for (final item in SeedData.generalDictionary) {
+        batch.insert('words', {
+          'id': nextWordId++,
           'english': item['english'],
           'amharic': item['amharic'],
           'word_type': item['word_type'],
@@ -159,15 +176,23 @@ class DbHelper {
         });
       }
 
-      // Seed Tenses
-      for (var tense in SeedData.tenses) {
-        await txn.insert('tenses', tense);
+      for (final tense in SeedData.tenses) {
+        batch.insert(
+          'tenses',
+          tense,
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
       }
 
-      // Seed Grammar Lessons
-      for (var lesson in SeedData.grammarLessons) {
-        await txn.insert('grammar_lessons', lesson);
+      for (final lesson in SeedData.grammarLessons) {
+        batch.insert(
+          'grammar_lessons',
+          lesson,
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
       }
+
+      await batch.commit(noResult: true);
     });
   }
 
