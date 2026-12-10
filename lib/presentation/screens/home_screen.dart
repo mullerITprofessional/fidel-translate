@@ -74,78 +74,48 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Simulated AI Voice Input modal sheet
+  // Voice recognition is intentionally not simulated. Keep the entry point
+  // clear until a real speech-to-text engine is integrated and tested.
   void _startVoiceInput(AppProvider provider) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: provider.isDarkMode ? AppTheme.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            Future.delayed(const Duration(milliseconds: 2200), () {
-              if (mounted) {
-                Navigator.pop(context);
-                // Simulate detecting a word
-                final testWords = ['resilience', 'cap', 'metaphysical', 'greet', 'beautiful'];
-                final recognized = (testWords..shuffle()).first;
-                
-                _searchController.text = recognized;
-                provider.searchDictionary(recognized);
-                provider.addToSearchHistory(recognized);
-                
-                ScaffoldMessenger.of(this.context).showSnackBar(
-                  SnackBar(
-                    content: Text('Voice input recognized: "$recognized" 🎙️'),
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppTheme.primaryGradStart,
-                  ),
-                );
-              }
-            });
-
-            return Container(
-              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-              height: 280,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Listening Offline...',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: provider.isDarkMode ? Colors.white : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Speak now (try "resilience" or "greet")',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
-                  ),
-                  const SizedBox(height: 28),
-                  // Pulse micro-animation indicator
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppTheme.primaryGradStart.withOpacity(0.15),
-                    ),
-                    child: const Icon(
-                      Icons.mic,
-                      size: 36,
-                      color: AppTheme.primaryGradStart,
-                    ),
-                  ),
-                ],
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.mic_off_rounded,
+              size: 42,
+              color: AppTheme.primaryGradStart,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Voice input is not available yet',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: provider.isDarkMode ? Colors.white : Colors.black87,
               ),
-            );
-          },
-        );
-      },
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Speech recognition is being prepared. You can still search the offline dictionary by typing.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey, height: 1.45),
+            ),
+            const SizedBox(height: 18),
+            TextButton(
+              onPressed: () => Navigator.of(sheetContext).pop(),
+              child: const Text('Got it'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
