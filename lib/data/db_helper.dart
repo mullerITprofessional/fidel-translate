@@ -20,25 +20,33 @@ class DbHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _createDB,
       onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 5) {
-          await db.execute('DROP TABLE IF EXISTS category_words');
-          await db.execute('DROP TABLE IF EXISTS categories');
-          await db.execute('DROP TABLE IF EXISTS words');
-          await db.execute('DROP TABLE IF EXISTS tenses');
-          await db.execute('DROP TABLE IF EXISTS grammar_lessons');
-          await _createDB(db, newVersion);
+        // Never drop user tables during an app upgrade. Preserve saved favorites
+        // and any user-created rows while bringing older installations forward.
+        await _ensureSchema(db);
+        if (oldVersion < 6) {
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_words_english ON words(english)',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_words_amharic ON words(amharic)',
+          );
         }
       },
     );
   }
 
   Future<void> _createDB(Database db, int version) async {
+    await _ensureSchema(db);
+    await _seedDatabase(db);
+  }
+
+  Future<void> _ensureSchema(Database db) async {
     // 1. Create Words Table
     await db.execute('''
-      CREATE TABLE words (
+      CREATE TABLE IF NOT EXISTS words (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         english TEXT NOT NULL,
         amharic TEXT NOT NULL,
@@ -51,12 +59,12 @@ class DbHelper {
     ''');
 
     // Indexing for faster standard search
-    await db.execute('CREATE INDEX idx_words_english ON words(english);');
-    await db.execute('CREATE INDEX idx_words_amharic ON words(amharic);');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_words_english ON words(english);');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_words_amharic ON words(amharic);');
 
     // 2. Create Categories Table
     await db.execute('''
-      CREATE TABLE categories (
+      CREATE TABLE IF NOT EXISTS categories (
         id INTEGER PRIMARY KEY,
         name_en TEXT NOT NULL,
         name_am TEXT NOT NULL,
@@ -66,7 +74,7 @@ class DbHelper {
 
     // 3. Create Category-Words Relationship Table
     await db.execute('''
-      CREATE TABLE category_words (
+      CREATE TABLE IF NOT EXISTS category_words (
         category_id INTEGER,
         word_id INTEGER,
         PRIMARY KEY (category_id, word_id),
@@ -77,7 +85,7 @@ class DbHelper {
 
     // 4. Create Tenses Table
     await db.execute('''
-      CREATE TABLE tenses (
+      CREATE TABLE IF NOT EXISTS tenses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         tense_name TEXT NOT NULL,
         formula TEXT NOT NULL,
@@ -89,7 +97,7 @@ class DbHelper {
 
     // 5. Create Grammar Lessons Table
     await db.execute('''
-      CREATE TABLE grammar_lessons (
+      CREATE TABLE IF NOT EXISTS grammar_lessons (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title_en TEXT NOT NULL,
         title_am TEXT NOT NULL,
@@ -100,11 +108,20 @@ class DbHelper {
       )
     ''');
 
-    // Seed the database after creation
-    await _seedDatabase(db);
+    // Ensure databases created by older versions have the favorite field.
+    final wordColumns = await db.rawQuery('PRAGMA table_info(words)');
+    final hasFavorite = wordColumns.any((column) => column['name'] == 'favorite');
+    if (!hasFavorite) {
+      await db.execute('ALTER TABLE words ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   Future<void> _seedDatabase(Database db) async {
+    final wordCount = Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM words'),
+    ) ?? 0;
+    if (wordCount > 0) return;
+
     await db.transaction((txn) async {
       // Seed Categories
       for (var cat in SeedData.categories) {
