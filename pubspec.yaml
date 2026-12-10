@@ -13,7 +13,6 @@ dependencies:
 
   # Icons and Typography
   cupertino_icons: ^1.0.6
-  google_fonts: ^6.1.0
 
   # Offline Local Database
   sqflite: ^2.3.0
@@ -45,6 +44,5 @@ flutter:
 
   # Asset definitions for icons, initial seed JSONs, etc.
   assets:
-    - assets/data/
     - assets/images/
 
