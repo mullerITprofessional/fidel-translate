@@ -223,35 +223,94 @@ class CategoriesScreen extends StatelessWidget {
                             },
                             child: GlassContainer(
                               margin: EdgeInsets.zero,
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              padding: EdgeInsets.zero,
+                              gradientColors: isDark
+                                  ? [
+                                      color.withOpacity(0.24),
+                                      const Color(0xFF1E243E).withOpacity(0.92),
+                                    ]
+                                  : [
+                                      color.withOpacity(0.12),
+                                      Colors.white.withOpacity(0.9),
+                                    ],
+                              border: Border.all(
+                                color: color.withOpacity(isDark ? 0.30 : 0.25),
+                                width: 1.2,
+                              ),
+                              child: Stack(
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: color.withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Icon(icon, color: color, size: 32),
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    category.nameEn,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : Colors.black87,
+                                  Positioned(
+                                    right: -14,
+                                    bottom: -14,
+                                    child: Icon(
+                                      icon,
+                                      size: 92,
+                                      color: color.withOpacity(0.08),
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    category.nameAm,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontFamily: 'Noto Serif Ethiopic',
-                                      color: isDark ? Colors.white70 : Colors.black54,
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    color.withOpacity(0.28),
+                                                    color.withOpacity(0.12),
+                                                  ],
+                                                  begin: Alignment.topLeft,
+                                                  end: Alignment.bottomRight,
+                                                ),
+                                                borderRadius: BorderRadius.circular(14),
+                                                border: Border.all(color: color.withOpacity(0.35)),
+                                              ),
+                                              child: Icon(icon, color: color, size: 26),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: color.withOpacity(0.15),
+                                                borderRadius: BorderRadius.circular(20),
+                                              ),
+                                              child: Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 14,
+                                                color: color,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          category.nameEn,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? Colors.white : Colors.black87,
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          category.nameAm,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontFamily: 'Noto Serif Ethiopic',
+                                            color: color.withOpacity(0.95),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],

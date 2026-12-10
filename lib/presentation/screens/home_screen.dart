@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 320,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.primaryGradStart.withOpacity(0.08),
+                color: AppTheme.primaryGradStart.withOpacity(0.18),
               ),
             ),
           ),
@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 360,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.primaryGradEnd.withOpacity(0.06),
+                color: AppTheme.primaryGradEnd.withOpacity(0.15),
               ),
             ),
           ),
@@ -380,11 +380,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // Main Subview Render
           Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: _homeSubIndex == 0 
-                  ? _buildDictionarySubView(provider) 
-                  : _buildTranslatorSubView(provider),
+            child: IndexedStack(
+              index: _homeSubIndex,
+              children: [
+                _buildDictionarySubView(provider),
+                _buildTranslatorSubView(provider),
+              ],
             ),
           ),
         ],
@@ -607,104 +608,207 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Premium Word of the Day Glass Card
+          // 1. Premium Word of the Day Hero Card
           Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.wb_sunny_outlined, color: AppTheme.goldAccent, size: 18),
-                    SizedBox(width: 8),
-                    Text(
-                      'Word of the Day',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            child: GlassContainer(
+              padding: EdgeInsets.zero,
+              margin: EdgeInsets.zero,
+              gradientColors: isDark
+                  ? [
+                      const Color(0xFF4F46E5).withOpacity(0.38),
+                      const Color(0xFF7C3AED).withOpacity(0.24),
+                      const Color(0xFF1E2440).withOpacity(0.94),
+                    ]
+                  : [
+                      const Color(0xFF6366F1).withOpacity(0.14),
+                      const Color(0xFFF59E0B).withOpacity(0.08),
+                      Colors.white.withOpacity(0.95),
+                    ],
+              border: Border.all(
+                color: AppTheme.goldAccent.withOpacity(0.35),
+                width: 1.4,
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: 10,
+                    top: -8,
+                    child: Text(
+                      'ፊ',
+                      style: TextStyle(
+                        fontSize: 110,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Noto Serif Ethiopic',
+                        color: AppTheme.goldAccent.withOpacity(isDark ? 0.08 : 0.10),
+                      ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                GlassContainer(
-                  padding: const EdgeInsets.all(16),
-                  margin: EdgeInsets.zero,
-                  gradientColors: isDark
-                      ? [AppTheme.primaryGradStart.withOpacity(0.06), AppTheme.primaryGradEnd.withOpacity(0.12)]
-                      : [AppTheme.primaryGradStart.withOpacity(0.04), AppTheme.primaryGradEnd.withOpacity(0.04)],
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                wordOfDay.english,
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                              Text(
-                                '/${wordOfDay.phonetic}/ • ${wordOfDay.wordType}',
-                                style: const TextStyle(fontSize: 12, color: Colors.grey, fontStyle: FontStyle.italic),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.volume_up, color: Colors.blueAccent),
-                                onPressed: () => TtsHelper.instance.speakEnglish(wordOfDay.english),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.bookmark_outline, color: AppTheme.goldAccent),
-                                onPressed: () => provider.toggleFavorite(wordOfDay),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        wordOfDay.amharic,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.goldAccent,
-                          fontFamily: 'Noto Serif Ethiopic',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              wordOfDay.englishExample,
-                              style: const TextStyle(fontSize: 13, height: 1.4),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              wordOfDay.amharicExample,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppTheme.goldAccent,
-                                fontFamily: 'Noto Serif Ethiopic',
-                                height: 1.4,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AppTheme.goldAccent.withOpacity(0.18),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppTheme.goldAccent.withOpacity(0.4)),
                               ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.auto_awesome_rounded, color: AppTheme.goldAccent, size: 14),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'WORD OF THE DAY',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.0,
+                                      color: AppTheme.goldAccent,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                InkWell(
+                                  onTap: () => TtsHelper.instance.speakEnglish(wordOfDay.english),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primaryGradStart.withOpacity(0.20),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: AppTheme.primaryGradStart.withOpacity(0.35)),
+                                    ),
+                                    child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 18),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                InkWell(
+                                  onTap: () => provider.toggleFavorite(wordOfDay),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.goldAccent.withOpacity(0.18),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: AppTheme.goldAccent.withOpacity(0.35)),
+                                    ),
+                                    child: const Icon(Icons.bookmark_outline_rounded, color: AppTheme.goldAccent, size: 18),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 14),
+                        Text(
+                          wordOfDay.english,
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Outfit',
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '/${wordOfDay.phonetic}/ • ${wordOfDay.wordType}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.white60 : Colors.black54,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          wordOfDay.amharic,
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.goldAccent,
+                            fontFamily: 'Noto Serif Ethiopic',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.black.withOpacity(0.28) : Colors.white.withOpacity(0.7),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                wordOfDay.englishExample,
+                                style: const TextStyle(fontSize: 13, height: 1.4),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                wordOfDay.amharicExample,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AppTheme.goldAccent,
+                                  fontFamily: 'Noto Serif Ethiopic',
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Quick Explore Strip
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildQuickActionTile(
+                    icon: Icons.grid_view_rounded,
+                    label: '${provider.categories.length} Topics',
+                    color: const Color(0xFF10B981),
+                    isDark: isDark,
+                    onTap: () => setState(() => _currentIndex = 1),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildQuickActionTile(
+                    icon: Icons.school_rounded,
+                    label: 'Academy',
+                    color: const Color(0xFF8B5CF6),
+                    isDark: isDark,
+                    onTap: () => setState(() => _currentIndex = 2),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildQuickActionTile(
+                    icon: Icons.translate_rounded,
+                    label: 'Translate',
+                    color: const Color(0xFFF59E0B),
+                    isDark: isDark,
+                    onTap: () => setState(() => _homeSubIndex = 1),
                   ),
                 ),
               ],
@@ -816,6 +920,47 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildQuickActionTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: GlassContainer(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        borderRadius: BorderRadius.circular(16),
+        gradientColors: [
+          color.withOpacity(isDark ? 0.22 : 0.14),
+          color.withOpacity(isDark ? 0.08 : 0.04),
+        ],
+        border: Border.all(color: color.withOpacity(0.35), width: 1.1),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // SUBVIEW 2: Interactive Translator Tab (Embedded details from TranslatorScreen)
   Widget _buildTranslatorSubView(AppProvider provider) {
     final isEnToAm = provider.isEnglishToAmharic;
@@ -856,6 +1001,39 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
               ],
+            ),
+          ),
+
+          // Quick Phrases Bar
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: (isEnToAm
+                      ? ['Hello', 'Thank you', 'Good morning', 'Water', 'Love']
+                      : ['ሰላም', 'አመሰግናለሁ', 'ውሃ', 'ፍቅር'])
+                  .map(
+                    (phrase) => Padding(
+                      padding: const EdgeInsets.only(right: 8, bottom: 12),
+                      child: ActionChip(
+                        label: Text(
+                          phrase,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                        backgroundColor: AppTheme.primaryGradStart.withOpacity(0.16),
+                        side: BorderSide(color: AppTheme.primaryGradStart.withOpacity(0.35)),
+                        onPressed: () {
+                          _translatorInputController.text = phrase;
+                          provider.translate(phrase);
+                        },
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
 

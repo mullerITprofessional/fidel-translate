@@ -122,7 +122,7 @@ class AcademyHomeTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Earn points by bookmariking, flipping flashcards, and taking quizzes!',
+                  'Earn points by bookmarking, flipping flashcards, and taking quizzes!',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, color: isDark ? Colors.white38 : Colors.black45),
                 ),

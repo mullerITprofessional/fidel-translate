@@ -32,19 +32,19 @@ class GlassContainer extends StatelessWidget {
     final gradient = LinearGradient(
       colors: gradientColors ?? (isDark
           ? [
-              const Color(0xFF292B40).withOpacity(0.62),
-              const Color(0xFF11131F).withOpacity(0.76),
+              const Color(0xFF31395E).withOpacity(0.78),
+              const Color(0xFF1E243E).withOpacity(0.88),
             ]
           : [
-              Colors.white.withOpacity(0.78),
-              const Color(0xFFF5F6FF).withOpacity(0.68),
+              Colors.white.withOpacity(0.88),
+              const Color(0xFFF1F4FF).withOpacity(0.76),
             ]),
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
     final outline = border ?? Border.all(
-      color: isDark ? Colors.white.withOpacity(0.13) : Colors.white.withOpacity(0.9),
-      width: 1.1,
+      color: isDark ? Colors.white.withOpacity(0.22) : Colors.white.withOpacity(0.95),
+      width: 1.2,
     );
 
     return Container(

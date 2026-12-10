@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Brand & Accent Colors (Top-tier Startup Redesign)
-  static const Color darkBg = Color(0xFF030307);       // AMOLED-friendly ultra true-black
-  static const Color darkCard = Color(0xFF0D0E18);     // Layered deep obsidian glass
+  static const Color darkBg = Color(0xFF14182B);       // Lighter midnight-navy dark surface
+  static const Color darkCard = Color(0xFF202742);     // Elevated slate-indigo glass card
   static const Color lightBg = Color(0xFFF6F8FC);      // Soft, clean background
   static const Color lightCard = Color(0xFFFFFFFF);    // Sleek white card
 
@@ -64,7 +64,7 @@ class AppTheme {
           letterSpacing: 0.8,
         ),
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: darkCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -130,7 +130,7 @@ class AppTheme {
           letterSpacing: 0.8,
         ),
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: lightCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
