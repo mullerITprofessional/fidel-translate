@@ -328,8 +328,8 @@ class AppProvider with ChangeNotifier {
     }
 
     final segments = isEnglishToAmharic
-        ? cleanInput.split(RegExp(r'\\s+'))
-        : cleanInput.split(RegExp(r'[\\s፡\\.\\,፥]+'));
+        ? cleanInput.split(RegExp(r'\s+'))
+        : cleanInput.split(RegExp(r'[\s፡\.\,፥]+'));
     final wordsMatched = <WordModel>[];
     final translatedParts = <String>[];
 
